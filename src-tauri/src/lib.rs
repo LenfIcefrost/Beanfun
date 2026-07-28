@@ -542,10 +542,22 @@ pub fn run() {
             "--autoplay-policy=no-user-gesture-required".to_string(),
         ];
 
-        if disable_hw_accel {
+        // TEMPORARY diagnostic override — unconditionally force software
+        // rendering via swiftshader instead of the ANGLE/D3D11-WARP path,
+        // to test whether a Wine sysparams.c assertion
+        // (`user_check_not_lock`) hit during GPU/display-info probing on
+        // CrossOver/macOS is what's causing a black WebView2 surface.
+        // Bypasses the `disableHardwareAcceleration` Config.xml gate
+        // entirely so the test isn't confounded by whether that setting
+        // is actually being read. Revert once diagnosed either way.
+        let force_swiftshader_diagnostic = true;
+
+        if disable_hw_accel || force_swiftshader_diagnostic {
             args.push("--disable-gpu".to_string());
             args.push("--disable-gpu-compositing".to_string());
-            tracing::info!("hardware acceleration disabled via Config.xml");
+            args.push("--use-gl=swiftshader".to_string());
+            args.push("--disable-software-rasterizer=false".to_string());
+            tracing::info!("hardware acceleration disabled (swiftshader diagnostic override)");
         }
 
         // Dev/testing affordance: expose the webview's Chrome DevTools
