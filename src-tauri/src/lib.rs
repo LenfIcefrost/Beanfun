@@ -553,16 +553,17 @@ pub fn run() {
         let force_swiftshader_diagnostic = true;
 
         if disable_hw_accel || force_swiftshader_diagnostic {
-            // NOTE: deliberately NOT passing --disable-gpu this round —
-            // that flag forces Chromium to normalize the GL backend to
-            // "disabled" (overriding --use-gl entirely), which killed
-            // painting altogether last run (title bar only, no content,
-            // not even black). Leaving the GPU process alive and only
-            // steering its GL backend to swiftshader (CPU rasterizer)
-            // avoids the D3D11/ANGLE path without losing the ability to
-            // paint anything.
-            args.push("--use-gl=swiftshader".to_string());
-            tracing::info!("hardware acceleration disabled (swiftshader diagnostic override)");
+            // NOTE: swiftshader alone (previous test) and --winver win8
+            // (tested via cxstart, no rebuild needed) both still left the
+            // content area fully transparent/click-through instead of
+            // painted — WebView2's DirectComposition presentation layer
+            // is the confirmed culprit (matches CodeWeavers forum reports
+            // + Wine bug: DCompositionCreateDevice is "not implemented"
+            // under Wine). This round targets that layer directly instead
+            // of the GL backend.
+            args.push("--disable-gpu-compositing".to_string());
+            args.push("--disable-direct-composition".to_string());
+            tracing::info!("hardware acceleration disabled (direct-composition diagnostic override)");
         }
 
         // Dev/testing affordance: expose the webview's Chrome DevTools
@@ -641,14 +642,8 @@ pub fn run() {
                 tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
                     .title("Beanfun")
                     .inner_size(560.0, 480.0)
-                    .decorations(true)
-                    // TEMPORARY diagnostic: transparent(true) disabled to
-                    // test whether CrossOver/Wine's layered-window
-                    // compositing (needed to blend a transparent WebView2
-                    // surface) is what's producing a solid black window,
-                    // independent of the GPU backend. Revert once
-                    // diagnosed either way.
-                    .transparent(false)
+                    .decorations(false)
+                    .transparent(true)
                     .resizable(false)
                     // Wine/CrossOver's ole32 RegisterDragDrop/RevokeDragDrop
                     // doesn't marshal the IDropTarget across the process
