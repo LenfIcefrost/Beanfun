@@ -641,8 +641,14 @@ pub fn run() {
                 tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
                     .title("Beanfun")
                     .inner_size(560.0, 480.0)
-                    .decorations(false)
-                    .transparent(true)
+                    .decorations(true)
+                    // TEMPORARY diagnostic: transparent(true) disabled to
+                    // test whether CrossOver/Wine's layered-window
+                    // compositing (needed to blend a transparent WebView2
+                    // surface) is what's producing a solid black window,
+                    // independent of the GPU backend. Revert once
+                    // diagnosed either way.
+                    .transparent(false)
                     .resizable(false)
                     // Wine/CrossOver's ole32 RegisterDragDrop/RevokeDragDrop
                     // doesn't marshal the IDropTarget across the process
