@@ -333,6 +333,14 @@ async fn open_url_in_webview<R: tauri::Runtime>(
         .inner_size(850.0, 550.0)
         .resizable(true)
         .visible(false)
+        // See lib.rs main-window comment: sidesteps a Wine/CrossOver ole32
+        // cross-process RegisterDragDrop/RevokeDragDrop crash (the
+        // msedgewebview2.exe helper registers the drop target, beanfun.exe
+        // later revokes it from a different process, and ole32
+        // dereferences a pointer that's only valid in the helper's
+        // address space). Not needed — this window has no drag-and-drop
+        // UI.
+        .disable_drag_drop_handler()
         .on_page_load(move |window, payload| {
             if payload.event() != PageLoadEvent::Finished {
                 return;

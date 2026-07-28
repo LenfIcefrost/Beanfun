@@ -583,6 +583,10 @@ fn spawn_portal_window<R: tauri::Runtime>(
     .center()
     .visible(visible)
     .user_agent(CLASSIC_PORTAL_USER_AGENT)
+    // See lib.rs main-window comment: sidesteps a Wine/CrossOver ole32
+    // cross-process RegisterDragDrop/RevokeDragDrop crash. Not needed —
+    // this window has no drag-and-drop UI.
+    .disable_drag_drop_handler()
     .initialization_script(script);
     // Share the per-instance WebView2 profile (issue #340) so this window
     // can't hit the cross-instance ERROR_INVALID_STATE either.

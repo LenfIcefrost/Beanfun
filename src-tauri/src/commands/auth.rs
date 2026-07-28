@@ -2112,6 +2112,10 @@ pub async fn open_gamepass_window<R: tauri::Runtime>(
     .title("GamePass 登入")
     .inner_size(900.0, 700.0)
     .resizable(true)
+    // See lib.rs main-window comment: sidesteps a Wine/CrossOver ole32
+    // cross-process RegisterDragDrop/RevokeDragDrop crash. Not needed —
+    // this window has no drag-and-drop UI.
+    .disable_drag_drop_handler()
     .initialization_script(build_gamepass_init_script(&account, &password).as_str())
     .on_page_load(move |window, payload| {
         // Only the `Finished` edge matters — `Started` fires before
@@ -2383,6 +2387,10 @@ pub async fn open_recaptcha_window<R: tauri::Runtime>(
     .inner_size(600.0, 720.0)
     .min_inner_size(520.0, 600.0)
     .resizable(true)
+    // See lib.rs main-window comment: sidesteps a Wine/CrossOver ole32
+    // cross-process RegisterDragDrop/RevokeDragDrop crash. Not needed —
+    // this window has no drag-and-drop UI.
+    .disable_drag_drop_handler()
     .data_directory(data_dir)
     // Match the MapleLink reCAPTCHA-window fingerprint exactly — a clean
     // Chrome UA (not the default Edge/WebView2 UA) plus

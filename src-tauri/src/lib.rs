@@ -626,7 +626,17 @@ pub fn run() {
                     .inner_size(560.0, 480.0)
                     .decorations(false)
                     .transparent(true)
-                    .resizable(false);
+                    .resizable(false)
+                    // Wine/CrossOver's ole32 RegisterDragDrop/RevokeDragDrop
+                    // doesn't marshal the IDropTarget across the process
+                    // boundary between beanfun.exe and the out-of-process
+                    // msedgewebview2.exe helper: the helper registers the
+                    // drop target, beanfun.exe later revokes it, and ole32
+                    // dereferences a pointer that's only valid in the
+                    // helper's address space (access violation in ole32).
+                    // The app has no drag-and-drop UI, so disabling the
+                    // native handler sidesteps the bug entirely.
+                    .disable_drag_drop_handler();
             if let Some(dir) = webview_data_dir.clone() {
                 win_builder = win_builder.data_directory(dir);
             }
