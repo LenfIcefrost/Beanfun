@@ -1,6 +1,6 @@
 [package]
 name = "beanfun"
-version = "6.0.13"
+version = "6.0.14"
 description = "Beanfun — Rust/Tauri reimplementation of Beanfun launcher"
 authors = ["Pungin", "YCC3741"]
 edition = "2021"
