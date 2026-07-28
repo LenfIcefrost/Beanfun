@@ -542,28 +542,17 @@ pub fn run() {
             "--autoplay-policy=no-user-gesture-required".to_string(),
         ];
 
-        // TEMPORARY diagnostic override — unconditionally force software
-        // rendering via swiftshader instead of the ANGLE/D3D11-WARP path,
-        // to test whether a Wine sysparams.c assertion
-        // (`user_check_not_lock`) hit during GPU/display-info probing on
-        // CrossOver/macOS is what's causing a black WebView2 surface.
-        // Bypasses the `disableHardwareAcceleration` Config.xml gate
-        // entirely so the test isn't confounded by whether that setting
-        // is actually being read. Revert once diagnosed either way.
-        let force_swiftshader_diagnostic = true;
-
-        if disable_hw_accel || force_swiftshader_diagnostic {
-            // NOTE: swiftshader alone (previous test) and --winver win8
-            // (tested via cxstart, no rebuild needed) both still left the
-            // content area fully transparent/click-through instead of
-            // painted — WebView2's DirectComposition presentation layer
-            // is the confirmed culprit (matches CodeWeavers forum reports
-            // + Wine bug: DCompositionCreateDevice is "not implemented"
-            // under Wine). This round targets that layer directly instead
-            // of the GL backend.
+        // TEMPORARY diagnostic — no GPU/compositing flags this round.
+        // Testing whether a plain, non-transparent, decorated main window
+        // (matching how most non-custom-chrome WebView2 apps look, e.g.
+        // Quicken Classic which reportedly runs fine in CrossOver) avoids
+        // needing the DirectComposition-backed presentation path at all,
+        // independent of any Chromium flag. See the `.transparent(false)`
+        // / `.decorations(true)` change on the main window builder below.
+        if disable_hw_accel {
+            args.push("--disable-gpu".to_string());
             args.push("--disable-gpu-compositing".to_string());
-            args.push("--disable-direct-composition".to_string());
-            tracing::info!("hardware acceleration disabled (direct-composition diagnostic override)");
+            tracing::info!("hardware acceleration disabled via Config.xml");
         }
 
         // Dev/testing affordance: expose the webview's Chrome DevTools
@@ -642,8 +631,13 @@ pub fn run() {
                 tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
                     .title("Beanfun")
                     .inner_size(560.0, 480.0)
-                    .decorations(false)
-                    .transparent(true)
+                    // TEMPORARY diagnostic: plain decorated, opaque window
+                    // (was .decorations(false).transparent(true)) — testing
+                    // whether a standard window avoids whatever triggers
+                    // Chromium's DirectComposition presentation path under
+                    // CrossOver. Revert once diagnosed either way.
+                    .decorations(true)
+                    .transparent(false)
                     .resizable(false)
                     // Wine/CrossOver's ole32 RegisterDragDrop/RevokeDragDrop
                     // doesn't marshal the IDropTarget across the process
