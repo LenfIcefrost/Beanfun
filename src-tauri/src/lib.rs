@@ -553,10 +553,15 @@ pub fn run() {
         let force_swiftshader_diagnostic = true;
 
         if disable_hw_accel || force_swiftshader_diagnostic {
-            args.push("--disable-gpu".to_string());
-            args.push("--disable-gpu-compositing".to_string());
+            // NOTE: deliberately NOT passing --disable-gpu this round —
+            // that flag forces Chromium to normalize the GL backend to
+            // "disabled" (overriding --use-gl entirely), which killed
+            // painting altogether last run (title bar only, no content,
+            // not even black). Leaving the GPU process alive and only
+            // steering its GL backend to swiftshader (CPU rasterizer)
+            // avoids the D3D11/ANGLE path without losing the ability to
+            // paint anything.
             args.push("--use-gl=swiftshader".to_string());
-            args.push("--disable-software-rasterizer=false".to_string());
             tracing::info!("hardware acceleration disabled (swiftshader diagnostic override)");
         }
 
