@@ -460,6 +460,11 @@ const zhTW = {
     gameSectionEmpty: '尚未選擇任何遊戲，遊戲相關設定將於選擇遊戲後出現。',
     disableHardwareAccelerationTip:
       '關閉硬體加速可降低 GPU 使用，但介面動畫會較不流暢。\n更動後需完全重新啟動 Beanfun 才會套用。',
+    crossoverCompatMode: 'CrossOver 相容模式',
+    crossoverCompatModeTip:
+      '在 CrossOver（macOS）等 Wine 相容層執行時開啟，\n可修正視窗透明背景與邊框顯示異常。\n更動後需完全重新啟動 Beanfun 才會套用。',
+    crossoverCompatModeRestartMsg:
+      '已變更 CrossOver 相容模式設定。請完全關閉 Beanfun 後再開啟，主視窗才會套用新的顯示設定。',
     darkMode: '深色模式',
     tradLoginTip: '使用傳統登入流程（多次跳轉），\n適合自動登入失敗或無法跳出登入視窗時使用。',
     killPatcherTip: '阻止 beanfun! 啟動的更新程式 (Patcher.aspx) 自動執行。',
@@ -745,6 +750,11 @@ const zhCN = {
     gameSectionEmpty: '尚未选择任何游戏，游戏相关设定将于选择游戏后出现。',
     disableHardwareAccelerationTip:
       '关闭硬件加速可降低 GPU 使用，但界面动画会较不流畅。\n更动后需完全重新启动 Beanfun 才会套用。',
+    crossoverCompatMode: 'CrossOver 兼容模式',
+    crossoverCompatModeTip:
+      '在 CrossOver（macOS）等 Wine 兼容层运行时开启，\n可修正窗口透明背景与边框显示异常。\n更动后需完全重新启动 Beanfun 才会套用。',
+    crossoverCompatModeRestartMsg:
+      '已变更 CrossOver 兼容模式设置。请完全关闭 Beanfun 后再打开，主窗口才会套用新的显示设置。',
     darkMode: '深色模式',
     tradLoginTip: '使用传统登录流程（多次跳转），\n适合自动登录失败或无法跳出登录窗口时使用。',
     killPatcherTip: '阻止 beanfun! 启动的更新程序 (Patcher.aspx) 自动执行。',
@@ -1043,6 +1053,11 @@ const enUS = {
     gameSectionEmpty: 'No game selected. Game-specific settings will appear once you pick one.',
     disableHardwareAccelerationTip:
       'Disabling hardware acceleration lowers GPU use but makes UI animations less smooth.\nA full Beanfun restart is required for the change to take effect.',
+    crossoverCompatMode: 'CrossOver compatibility mode',
+    crossoverCompatModeTip:
+      'Enable when running under CrossOver (macOS) or another Wine layer\nto fix window transparency and border rendering glitches.\nA full Beanfun restart is required for the change to take effect.',
+    crossoverCompatModeRestartMsg:
+      'CrossOver compatibility mode setting changed. Fully exit Beanfun and start it again for the main window to use the new display setting.',
     darkMode: 'Dark Mode',
     tradLoginTip:
       'Use the traditional multi-redirect login flow.\nHandy when auto-login fails or the login window does not appear.',

@@ -14,6 +14,7 @@
  * | `language`          | `Language`                    | `zh-TW`     |
  * | `minimizeToTray`    | `minimize_to_tray`            | `false`     |
  * | `disableHwAccel`    | `disableHardwareAcceleration` | `false`     |
+ * | `crossoverCompatMode` | `crossoverCompatMode`       | `false`     |
  * | `updateChannel`     | `updateChannel`               | `Stable`    |
  * | `autoStartGame`     | `autoStartGame`               | `false`     |
  * | `askUpdate`         | `ask_update`                  | `true`      |
@@ -124,6 +125,7 @@ export const UI_CONFIG_KEYS = {
   SkipPlayWnd: 'skipPlayWnd',
   LoginMethod: 'loginMethod',
   ClassicLoginMode: 'classicLoginMode',
+  CrossoverCompatMode: 'crossoverCompatMode',
 } as const
 
 type LocaleApplier = (locale: AppLocale) => void
@@ -207,6 +209,19 @@ export const useUiStore = defineStore('ui', () => {
     parseBool(config.get(UI_CONFIG_KEYS.DisableHardwareAcceleration), false),
   )
 
+  /**
+   * Opt-in compatibility mode for running the Windows build under
+   * Wine/CrossOver, where WebView2's transparent/undecorated
+   * presentation path renders incorrectly. Backend reads this same
+   * key to flip the main window to opaque + decorated (`lib.rs`); the
+   * frontend reads it in {@link applyAll} to swap `backdrop-filter`
+   * glass effects for solid backgrounds (see `data-crossover-compat`
+   * in `utilities.css`).
+   */
+  const crossoverCompatMode = computed<boolean>(() =>
+    parseBool(config.get(UI_CONFIG_KEYS.CrossoverCompatMode), false),
+  )
+
   const updateChannel = computed<UpdateChannel>(() => {
     const raw = config.get(UI_CONFIG_KEYS.UpdateChannel)
     return isUpdateChannel(raw) ? raw : DEFAULT_UPDATE_CHANNEL
@@ -262,6 +277,11 @@ export const useUiStore = defineStore('ui', () => {
     await config.set(UI_CONFIG_KEYS.DisableHardwareAcceleration, stringifyBool(value))
   }
 
+  async function setCrossoverCompatMode(value: boolean): Promise<void> {
+    await config.set(UI_CONFIG_KEYS.CrossoverCompatMode, stringifyBool(value))
+    applyCrossoverCompatMode(value)
+  }
+
   async function setUpdateChannel(value: UpdateChannel): Promise<void> {
     await config.set(UI_CONFIG_KEYS.UpdateChannel, value)
   }
@@ -313,6 +333,14 @@ export const useUiStore = defineStore('ui', () => {
     }
   }
 
+  function applyCrossoverCompatMode(enabled: boolean): void {
+    if (enabled) {
+      document.documentElement.dataset.crossoverCompat = 'true'
+    } else {
+      delete document.documentElement.dataset.crossoverCompat
+    }
+  }
+
   function applyAll(): void {
     try {
       setPrimaryColor(themeColor.value)
@@ -322,6 +350,7 @@ export const useUiStore = defineStore('ui', () => {
     }
 
     applyDarkMode(darkMode.value)
+    applyCrossoverCompatMode(crossoverCompatMode.value)
 
     if (localeApplier) {
       try {
@@ -343,6 +372,7 @@ export const useUiStore = defineStore('ui', () => {
     minimizeToTray,
     classicLoginMode,
     disableHwAccel,
+    crossoverCompatMode,
     updateChannel,
     autoStartGame,
     askUpdate,
@@ -357,6 +387,7 @@ export const useUiStore = defineStore('ui', () => {
     setMinimizeToTray,
     setClassicLoginMode,
     setDisableHwAccel,
+    setCrossoverCompatMode,
     setUpdateChannel,
     setAutoStartGame,
     setAskUpdate,

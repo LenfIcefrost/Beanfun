@@ -563,6 +563,23 @@ pub fn run() {
         args.join(" ")
     };
 
+    // Opt-in compatibility mode for running under Wine/CrossOver, where
+    // WebView2's transparent/undecorated presentation path (DirectComposition)
+    // doesn't render correctly. Off by default — real Windows users are
+    // unaffected; users on CrossOver enable it via Settings, which flips
+    // the main window to opaque + decorated (see `setup` below) and the
+    // frontend to solid-background CSS (`stores/ui.ts::applyCrossoverCompatMode`,
+    // driven by the same Config.xml key via `useConfigStore`).
+    #[cfg(target_os = "windows")]
+    let crossover_compat_mode: bool = {
+        let config_path = storage_root.join("Config.xml");
+        services::config::get_value_sync(&config_path, "crossoverCompatMode")
+            .unwrap_or_default()
+            .eq_ignore_ascii_case("true")
+    };
+    #[cfg(not(target_os = "windows"))]
+    let crossover_compat_mode = false;
+
     // Per-instance WebView2 profile (issue #340) — see
     // `webview_instance_base_dir` for why instances must not share one.
     // The sweep of dead instances' folders runs off the boot path; it
@@ -624,8 +641,11 @@ pub fn run() {
                 tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
                     .title("Beanfun")
                     .inner_size(560.0, 480.0)
-                    .decorations(false)
-                    .transparent(true)
+                    // CrossOver compat mode trades the custom translucent
+                    // chrome for a plain opaque/decorated window — see the
+                    // `crossover_compat_mode` comment above.
+                    .decorations(crossover_compat_mode)
+                    .transparent(!crossover_compat_mode)
                     .resizable(false)
                     // Wine/CrossOver's ole32 RegisterDragDrop/RevokeDragDrop
                     // doesn't marshal the IDropTarget across the process

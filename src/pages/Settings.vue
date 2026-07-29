@@ -609,6 +609,26 @@ async function handleDisableHwAccelChange(value: boolean): Promise<void> {
   }
 }
 
+/**
+ * `crossoverCompatMode` toggle handler — same restart-prompt shape as
+ * `handleDisableHwAccelChange`: the backend reads this Config.xml key
+ * once at boot (`lib.rs::run()`) to decide the main window's
+ * decorations/transparency, so a running instance can't pick up the
+ * change live.
+ */
+async function handleCrossoverCompatModeChange(value: boolean): Promise<void> {
+  await ui.setCrossoverCompatMode(value)
+  try {
+    await ElMessageBox.alert(
+      t('settings.crossoverCompatModeRestartMsg'),
+      t('MsgRestartForHardwareAccelTitle'),
+      { type: 'info' },
+    )
+  } catch {
+    /* User dismissed the alert — no-op. */
+  }
+}
+
 /* --------------- D6 — Back navigation --------------- */
 
 /**
@@ -948,6 +968,22 @@ onMounted(() => {
                       @change="(value) => handleDisableHwAccelChange(Boolean(value))"
                     >
                       {{ t('DisableHardwareAcceleration') }}
+                    </el-checkbox>
+                  </el-tooltip>
+                </div>
+
+                <div class="settings__row settings__row--checkbox">
+                  <el-tooltip
+                    placement="right"
+                    popper-class="settings__tip-popper"
+                    :content="t('settings.crossoverCompatModeTip')"
+                  >
+                    <el-checkbox
+                      :model-value="ui.crossoverCompatMode"
+                      data-test="settings-crossover-compat-mode"
+                      @change="(value) => handleCrossoverCompatModeChange(Boolean(value))"
+                    >
+                      {{ t('settings.crossoverCompatMode') }}
                     </el-checkbox>
                   </el-tooltip>
                 </div>

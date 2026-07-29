@@ -44,6 +44,12 @@
 > - `LRProc.exe` — 負責 Hook DLL 載入至程序中
 > - `LRHookx32.dll` / `LRHookx64.dll` — 語言模擬元件
 
+### 在 CrossOver（macOS）執行
+
+本程式仍是 **Windows 版** `.exe`，並非原生 macOS 應用程式；透過 [CrossOver](https://www.codeweavers.com/crossover) 的 Windows bottle 執行時，WebView2 在 Wine 相容層下的視窗合成/渲染行為與原生 Windows 不完全一致（例如透明背景、邊框顯示異常）。
+
+若遇到上述問題，可在 **設定 → 啟動行為** 開啟「**CrossOver 相容模式**」：開啟後主視窗會改為不透明、帶邊框的樣式，介面也會停用玻璃模糊效果，藉此避開透明視窗在 Wine 下的合成路徑。此選項預設關閉，僅建議在 CrossOver 等 Wine 相容層環境下開啟；變更後需完全重新啟動 Beanfun 才會套用。真正原生 Windows 使用者不受此選項影響。
+
 ---
 
 ## 技術棧 (Built With)
